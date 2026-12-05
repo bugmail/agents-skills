@@ -1,19 +1,63 @@
 # agents-skills
 
-개인 에이전트 스킬 모음 (Agent Skills 형식: `skills/<name>/SKILL.md`).
+마틴의 에이전트 스킬 모음. **Claude Code**와 **Codex** 양쪽에서 쓸 수 있도록 에이전트별로 나눠 둔다.
 
 | 스킬 | 설명 |
 | --- | --- |
-| [martin-mode](skills/martin-mode/SKILL.md) | 작업 전 유용한 스킬을 자동 탐색·적용하고, 피드백을 가치관·프로세스로 정리해 `.agents/principles.md`에 누적 |
+| martin-mode | 작업 전 유용한 스킬을 자동 탐색·적용하고, 피드백을 가치관·프로세스로 정리해 `.agents/principles.md`에 누적 |
+
+## 구조
+
+```
+skills/
+├── claude/martin-mode/SKILL.md          # Claude Code용
+└── codex/martin-mode/
+    ├── SKILL.md                         # Codex용
+    └── agents/openai.yaml               # Codex 표시 이름·자동 호출 정책
+src/                                     # 원본 (여기를 고친다)
+├── common.md                            # 두 에이전트 공통 본문 (2~4절)
+├── claude-head.md / codex-head.md       # 에이전트별 머리말 + 1절(스킬 탐색)
+scripts/build.sh                         # src → skills 생성
+install.sh / install.ps1                 # 설치
+```
+
+두 버전의 차이는 스킬을 찾는 위치와 호출 방식뿐이다.
+
+| | Claude Code | Codex |
+| --- | --- | --- |
+| 전역 설치 위치 | `~/.claude/skills/` | `~/.agents/skills/` |
+| 프로젝트 설치 위치 | `.claude/skills/` | `.agents/skills/` (현재 폴더~저장소 루트) |
+| 직접 호출 | `/martin-mode` | `$martin-mode` 또는 `/skills` |
+| 항상 켜두기 | `CLAUDE.md` | `AGENTS.md` |
+
+원칙 누적 파일 `.agents/principles.md`는 **두 에이전트가 공유**한다. Claude Code에서 받은 피드백으로 만든 원칙을 Codex도 그대로 따른다.
 
 ## 설치
 
-- Claude Code (프로젝트): `cp -r skills/martin-mode <project>/.claude/skills/`
-- Claude Code (전역): `cp -r skills/martin-mode ~/.claude/skills/`
-- 기타 에이전트: `npx skills add bugmail/agents-skills`
+```bash
+git clone https://github.com/bugmail/agents-skills
+cd agents-skills
+./install.sh                    # 전역 설치 (macOS/Linux/Git Bash)
+./install.sh /path/to/project   # 특정 프로젝트에만
+```
 
-항상 켜두려면 프로젝트 CLAUDE.md / AGENTS.md에 추가:
+```powershell
+.\install.ps1                       # 전역 설치 (Windows)
+.\install.ps1 -Project D:\MyGame    # 특정 프로젝트에만
+```
+
+설치 후 두 에이전트를 재시작한다.
+
+## 항상 켜두기
+
+`CLAUDE.md`(Claude Code)와 `AGENTS.md`(Codex)에 각각 한 줄씩 넣는다. 내용은 같다.
 
 ```markdown
 - 사소하지 않은 작업은 시작 전에 martin-mode 스킬을 적용하고, 피드백을 받으면 martin-mode 3절 절차를 따른다.
 ```
+
+## 스킬 수정
+
+1. `src/`의 파일을 고친다. 공통 내용은 `common.md`, 에이전트별 내용은 `*-head.md`.
+2. `./scripts/build.sh`를 실행해 `skills/`를 다시 생성한다.
+3. 커밋하고, 각 PC에서 `git pull && ./install.sh`.
