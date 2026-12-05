@@ -6,6 +6,10 @@
 | --- | --- |
 | martin-mode | 작업 전 유용한 스킬을 자동 탐색·적용하고, 피드백을 가치관·프로세스로 정리해 `.agents/principles.md`에 누적 |
 
+## 문서
+
+- [docs/pstack-foundations.md](docs/pstack-foundations.md): 로렌 탄(pstack)의 사고방식·원칙 24개·진화 루프 정리, 나만의 스택을 시작하는 순서
+
 ## 구조
 
 ```
