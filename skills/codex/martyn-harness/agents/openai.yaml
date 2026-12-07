@@ -1,0 +1,5 @@
+interface:
+  display_name: "Martyn Harness"
+  short_description: "큰 구현을 묶음으로 나눠 Workflow 로 구현·리뷰·판정을 돌리는 하네스 운영법"
+policy:
+  allow_implicit_invocation: false
