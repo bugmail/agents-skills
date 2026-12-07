@@ -1,0 +1,5 @@
+interface:
+  display_name: "Martyn Why"
+  short_description: "설계 결정의 이유를 LlmWiki·Perforce CL·Slack 기록에 근거해 설명"
+policy:
+  allow_implicit_invocation: false
