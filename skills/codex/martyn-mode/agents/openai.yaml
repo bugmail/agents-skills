@@ -1,5 +1,5 @@
 interface:
-  display_name: "Martin Mode"
+  display_name: "Martyn Mode"
   short_description: "작업 전 스킬 자동 탐색 + 피드백을 가치관·프로세스로 정리"
 policy:
   allow_implicit_invocation: true

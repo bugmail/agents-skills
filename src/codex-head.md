@@ -1,9 +1,9 @@
 ---
-name: martin-mode
+name: martyn-mode
 description: Use at the start of any non-trivial task, and whenever the user gives feedback or a correction: find and apply the most useful installed skills, and turn feedback into values and processes.
 ---
 
-# martin-mode (Codex)
+# martyn-mode (Codex)
 
 사용자가 스킬을 일일이 지정하지 않아도, 작업 전에 쓸 만한 스킬을 스스로 찾아 활용한다.
 피드백을 받으면 문장 그대로 따르는 대신, 그 뒤에 있는 가치관과 프로세스를 찾아내 앞으로의 작업 전체에 적용한다.
@@ -32,5 +32,5 @@ description: Use at the start of any non-trivial task, and whenever the user giv
 
 **Codex 메모**
 - 원칙 확인 질문은 평문 한 줄로 묻고, 답을 받기 전에는 원칙 파일을 바꾸지 않는다.
-- 사용자가 `$martin-mode`로 직접 부르지 않아도 설명이 맞으면 자동으로 적용된다. 항상 켜두려면 저장소 `AGENTS.md`에 적용 지시를 한 줄 넣는다 (README 참고).
+- 사용자가 `$martyn-mode`로 직접 부르지 않아도 설명이 맞으면 자동으로 적용된다. 항상 켜두려면 저장소 `AGENTS.md`에 적용 지시를 한 줄 넣는다 (README 참고).
 

@@ -4,7 +4,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-for skill in martin-mode; do
+for skill in martyn-mode; do
   for agent in claude codex; do
     out="skills/$agent/$skill"
     mkdir -p "$out"
@@ -13,7 +13,7 @@ for skill in martin-mode; do
   mkdir -p "skills/codex/$skill/agents"
   cat > "skills/codex/$skill/agents/openai.yaml" <<'EOF'
 interface:
-  display_name: "Martin Mode"
+  display_name: "Martyn Mode"
   short_description: "작업 전 스킬 자동 탐색 + 피드백을 가치관·프로세스로 정리"
 policy:
   allow_implicit_invocation: true

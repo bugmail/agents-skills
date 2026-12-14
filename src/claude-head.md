@@ -1,9 +1,9 @@
 ---
-name: martin-mode
+name: martyn-mode
 description: Use at the start of any non-trivial task, and whenever the user gives feedback or a correction: find and apply the most useful installed skills, and turn feedback into values and processes.
 ---
 
-# martin-mode (Claude Code)
+# martyn-mode (Claude Code)
 
 사용자가 스킬을 일일이 지정하지 않아도, 작업 전에 쓸 만한 스킬을 스스로 찾아 활용한다.
 피드백을 받으면 문장 그대로 따르는 대신, 그 뒤에 있는 가치관과 프로세스를 찾아내 앞으로의 작업 전체에 적용한다.
