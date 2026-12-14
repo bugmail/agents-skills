@@ -1,0 +1,5 @@
+interface:
+  display_name: "Martyn Work"
+  short_description: "작업 요청을 착수 전에 전문가 기준으로 다시 적고, 끝나면 검증 에이전트로 확인"
+policy:
+  allow_implicit_invocation: true

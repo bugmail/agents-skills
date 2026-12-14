@@ -7,6 +7,7 @@
 | martin-mode | 작업 전 유용한 스킬을 자동 탐색·적용하고, 피드백을 가치관·프로세스로 정리해 `.agents/principles.md`에 누적 |
 | martyn-harness | 큰 구현을 단계→물결→묶음으로 나눠 Workflow 도구로 구현·리뷰·판정(스크립트 종료 코드)을 돌리는 하네스의 틀·실패 묶음 처리·토큰 비용·Codex 리뷰 분담. 직접 호출만(`/martyn-harness`, `$martyn-harness`) |
 | martyn-why | 왜 그렇게 설계했는지를 코드 추측 대신 LlmWiki 기록·Perforce CL 이력·Slack 논의에서 찾아, 결론→결정의 흐름→근거→추론/미확인 순으로 답한다. 직접 호출만(`/martyn-why`, `$martyn-why`) |
+| martyn-work | 작업 요청을 착수 전에 전문가 기준으로 다시 적고(범위·선행 조사·방법·검증 수단), 작업이 끝나면 검증 에이전트로 완료 조건을 하나씩 확인한다 (`/martyn-work`, `$martyn-work`) |
 
 ## 문서
 
@@ -23,7 +24,9 @@ skills/
 ├── claude/martyn-harness/SKILL.md       # 본문이 같아 src 없이 직접 둔다
 ├── codex/martyn-harness/{SKILL.md,agents/openai.yaml}
 ├── claude/martyn-why/SKILL.md
-└── codex/martyn-why/{SKILL.md,agents/openai.yaml}
+├── codex/martyn-why/{SKILL.md,agents/openai.yaml}
+├── claude/martyn-work/SKILL.md
+└── codex/martyn-work/{SKILL.md,agents/openai.yaml}
 src/                                     # 원본 (여기를 고친다)
 ├── common.md                            # 두 에이전트 공통 본문 (2~4절)
 ├── claude-head.md / codex-head.md       # 에이전트별 머리말 + 1절(스킬 탐색)
