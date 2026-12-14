@@ -1,0 +1,5 @@
+[
+  {"id":"parser","needs":[],"paths":["src/parser","tests/parser"],"goal":"잘못된 입력의 행 번호를 반환한다","check":"node --test tests/parser/error.test.js"},
+  {"id":"help","needs":[],"paths":["docs"],"goal":"오류 메시지 예시를 추가한다","check":"npm run lint:docs"},
+  {"id":"cli","needs":["parser"],"paths":["src/cli","tests/cli"],"goal":"실패한 행 번호를 stderr에 표시한다","check":"node --test tests/cli/error.test.js"}
+]

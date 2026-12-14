@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # src/ 의 공통 본문 + 에이전트별 머리말로 Claude Code / Codex 스킬을 생성한다.
-# 스킬을 고칠 때는 skills/ 가 아니라 src/ 를 고친 뒤 이 스크립트를 실행한다.
+# martyn-mode만 생성한다. 다른 스킬은 skills/ 아래에서 직접 수정한다.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 

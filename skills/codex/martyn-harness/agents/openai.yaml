@@ -1,5 +1,5 @@
 interface:
   display_name: "Martyn Harness"
-  short_description: "큰 구현을 묶음으로 나눠 Workflow 로 구현·리뷰·판정을 돌리는 하네스 운영법"
+  short_description: "큰 구현의 의존성과 담당 경로를 검사하고 구현·리뷰·검증을 진행"
 policy:
   allow_implicit_invocation: false

@@ -5,9 +5,9 @@
 | 스킬 | 설명 |
 | --- | --- |
 | martyn-mode | 작업 전 유용한 스킬을 자동 탐색·적용하고, 피드백을 가치관·프로세스로 정리해 `.agents/principles.md`에 누적 |
-| martyn-harness | 큰 구현을 작업 묶음으로 나눠 Workflow 도구로 구현·리뷰·판정(스크립트 종료 코드)을 돌린다. 바로 쓰는 템플릿과 모의 시험, 느려지거나 잘못 통과하는 원인과 막는 법을 담는다. 직접 호출만(`/martyn-harness`, `$martyn-harness`) |
+| martyn-harness | 큰 구현을 묶음으로 나눠 구현·리뷰·검증한다. Claude Code는 Workflow를 사용하고 Codex는 계획 검사 후 허용된 범위에서 서브에이전트에 위임하거나 직접 진행한다. 직접 호출만(`/martyn-harness`, `$martyn-harness`) |
 | martyn-why | 왜 그렇게 설계했는지를 코드 추측 대신 LlmWiki 기록·Perforce CL 이력·Slack 논의에서 찾아, 결론→결정의 흐름→근거→추론/미확인 순으로 답한다. 직접 호출만(`/martyn-why`, `$martyn-why`) |
-| martyn-work | 작업 요청을 착수 전에 전문가 기준으로 다시 적고(범위·선행 조사·방법·검증 수단), 작업이 끝나면 검증 에이전트로 완료 조건을 하나씩 확인한다 (`/martyn-work`, `$martyn-work`) |
+| martyn-work | 작업 요청을 착수 전에 전문가 기준으로 다시 적고(범위·선행 조사·방법·검증 수단), 구현까지 요청한 경우 완료 조건을 하나씩 검증한다 (`/martyn-work`, `$martyn-work`) |
 
 ## 문서
 
@@ -21,7 +21,7 @@ skills/
 ├── codex/martyn-mode/
 │   ├── SKILL.md                         # Codex용
 │   └── agents/openai.yaml               # Codex 표시 이름·자동 호출 정책
-├── claude/martyn-harness/{SKILL.md,template/}   # 본문이 같아 src 없이 직접 둔다. template/ 은 양쪽이 같은 파일이다
+├── claude/martyn-harness/{SKILL.md,template/}   # Claude Workflow 전용 템플릿
 ├── codex/martyn-harness/{SKILL.md,template/,agents/openai.yaml}
 ├── claude/martyn-why/SKILL.md
 ├── codex/martyn-why/{SKILL.md,agents/openai.yaml}
@@ -34,7 +34,7 @@ scripts/build.sh                         # src → skills 생성
 install.sh / install.ps1                 # 설치
 ```
 
-두 버전의 차이는 스킬을 찾는 위치와 호출 방식뿐이다.
+Codex용 하네스는 [계획 예시](skills/codex/martyn-harness/template/plan.json)와 [실행 절차](skills/codex/martyn-harness/SKILL.md)를 제공한다. Node.js로 계획을 점검하려면 저장소 루트에서 `node skills/codex/martyn-harness/template/dryrun.mjs --plan <계획 파일>`을 실행한다.
 
 | | Claude Code | Codex |
 | --- | --- | --- |
@@ -73,6 +73,6 @@ cd agents-skills
 
 ## 스킬 수정
 
-1. `src/`의 파일을 고친다. 공통 내용은 `common.md`, 에이전트별 내용은 `*-head.md`.
-2. `./scripts/build.sh`를 실행해 `skills/`를 다시 생성한다.
+1. `martyn-mode`는 `src/common.md`와 해당 `src/*-head.md`를 수정한 뒤 `./scripts/build.sh`로 다시 생성한다.
+2. 나머지 스킬은 `skills/claude/` 또는 `skills/codex/` 아래에서 직접 수정한다. Codex 하네스 자체 시험은 `node skills/codex/martyn-harness/template/dryrun.mjs`로 실행한다.
 3. 커밋하고, 각 PC에서 `git pull && ./install.sh`.

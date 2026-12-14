@@ -1,6 +1,7 @@
 ---
 name: martyn-mode
-description: Use at the start of any non-trivial task, and whenever the user gives feedback or a correction: find and apply the most useful installed skills, and turn feedback into values and processes.
+description: >-
+  Use at the start of any non-trivial task, and whenever the user gives feedback or a correction: find and apply the most useful installed skills, and turn feedback into values and processes.
 ---
 
 # martyn-mode (Codex)
