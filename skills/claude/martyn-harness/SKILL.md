@@ -21,7 +21,7 @@ disable-model-invocation: true
 | `template/dryrun.mjs` | 에이전트 없이 분기를 시험한다. `--plan` 은 실제 계획의 호출 목록을 보여 준다 |
 | `template/changes.mjs` | 기준선을 찍고 그 뒤 바뀐 파일을 보여 준다. 맡은 폴더 밖을 고쳤는지 검증할 때 쓴다(git·Perforce 와 상관없다) |
 | `template/measure.py` | 실행이 끝난 뒤 어디에 시간을 썼는지 잰다 |
-| `reference/` | MMORPG 서버 하네스의 실제 구현과 운영 기록(이 PC 에만 있다). 새 프로젝트에 복사하지 않는다 |
+| `reference/` | 있을 때만 본다. 특정 프로젝트의 하네스 구현과 운영 기록을 따로 넣어 두는 곳이다. 새 프로젝트에 복사하지 않는다 |
 
 ## 1. 하네스를 쓸지 정한다
 

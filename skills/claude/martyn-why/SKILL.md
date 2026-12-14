@@ -17,13 +17,14 @@ disable-model-invocation: true
 ## 2. LlmWiki에서 기존 근거를 찾는다
 
 - `llmwiki` 스킬의 사용법을 따른다. 위키 접속 시 팀 규칙에 따라 반드시 `room check`로 세션방에 등록한다.
-- Codex는 공통 규칙에 따라 다음 래퍼를 사용한다. Claude Code에서는 설치된 `wiki` 명령 또는 해당 스킬의 CLI를 사용한다.
+- 위키 명령은 PC 마다 설치 위치가 다르므로 다음 순서로 찾는다. 아래 예시의 `wiki` 를 찾은 명령으로 바꿔 쓴다.
+  1. 전역 또는 프로젝트의 `AGENTS.md`·`CLAUDE.md` 가 정한 위키 실행 명령이나 래퍼
+  2. PATH 의 `wiki`
+  3. `llmwiki` 스킬이 안내하는 CLI
 
-```powershell
-$python = 'D:\WORK\ECL_Main\UE5_Src\Engine\Binaries\ThirdParty\Python3\Win64\python.exe'
-$wiki = 'D:\WORK\AI Works\llmwiki-codex-room\wiki_codex.py'
-& $python $wiki room check
-& $python $wiki search '검색어'
+```text
+wiki room check
+wiki search '검색어'
 ```
 
 - 검색어는 기능명, 코드 심볼, 변경 목록 번호, 증상으로 바꿔가며 찾는다. 결정 문서, 워크로그, 측정·검증 결과, 관련 CL을 우선 확인한다.
