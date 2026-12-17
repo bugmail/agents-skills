@@ -1,0 +1,20 @@
+id = "martyn.subagent-tree"
+name = "Subagent Tree"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "Show running Claude Code and Codex subagents (type, model, effort) as a tree under each agent row."
+platforms = ["windows"]
+
+# 감시 스크립트는 하나만 뜨고(잠금), 일하는 에이전트와 서브에이전트가 없으면 스스로 끝난다.
+[[startup]]
+command = ["pythonw.exe", "-X", "utf8", "herdr_subagents.py"]
+
+[[actions]]
+id = "start"
+title = "Start subagent tree"
+contexts = ["workspace"]
+command = ["pythonw.exe", "-X", "utf8", "herdr_subagents.py"]
+
+[[events]]
+on = "pane.agent_status_changed"
+command = ["pythonw.exe", "-X", "utf8", "herdr_subagents.py"]

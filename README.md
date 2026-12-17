@@ -9,6 +9,12 @@
 | martyn-why | 왜 그렇게 설계했는지를 코드 추측 대신 LlmWiki 기록·Perforce CL 이력·Slack 논의에서 찾아, 결론→결정의 흐름→근거→추론/미확인 순으로 답한다. 직접 호출만(`/martyn-why`, `$martyn-why`) |
 | martyn-work | 작업 요청을 착수 전에 전문가 기준으로 다시 적고(범위·선행 조사·방법·검증 수단), 구현까지 요청한 경우 완료 조건을 하나씩 검증한다 (`/martyn-work`, `$martyn-work`) |
 
+## 도구
+
+| 폴더 | 설명 |
+| --- | --- |
+| [herdr-session-label](herdr-session-label/README.md) | herdr 에이전트 탭에 세션 이름(✻ Claude, ⬢ Codex)과 실행 중인 서브에이전트의 모델·추론 정도·타입을 트리로 표시하고, Codex 세션 복구 참조를 맞춘다. Windows·macOS. 스킬이 아니라서 `install.sh`·`install.ps1` 로는 설치되지 않고, 폴더 안의 설치 스크립트를 쓴다 |
+
 ## 문서
 
 - [docs/pstack-foundations.md](docs/pstack-foundations.md): 로렌 탄(pstack)의 사고방식·원칙 24개·진화 루프 정리, 나만의 스택을 시작하는 순서

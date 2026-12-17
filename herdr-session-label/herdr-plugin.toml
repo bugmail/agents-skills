@@ -1,0 +1,27 @@
+id = "martyn.codex-session-label"
+name = "Codex Session Label and Restore"
+version = "0.2.0"
+min_herdr_version = "0.9.5"
+description = "Bind live Codex clients to their actual Herdr panes and persist native session references."
+platforms = ["windows"]
+
+[[startup]]
+command = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "herdr-codex-plugin.ps1"]
+
+[[actions]]
+id = "sync"
+title = "Sync Codex session names and restore references"
+contexts = ["workspace"]
+command = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "herdr-codex-plugin.ps1"]
+
+[[events]]
+on = "pane.agent_detected"
+command = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "herdr-codex-plugin.ps1"]
+
+[[events]]
+on = "pane.agent_status_changed"
+command = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "herdr-codex-plugin.ps1"]
+
+[[events]]
+on = "pane.focused"
+command = ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "herdr-codex-plugin.ps1"]
