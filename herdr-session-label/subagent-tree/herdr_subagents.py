@@ -1,8 +1,11 @@
 """herdr 사이드바 에이전트 행 아래에 실행 중인 서브에이전트를 트리로 보고한다 ($sub1 ~ $sub8 토큰)."""
+import calendar
+from contextlib import closing
 import json
 import os
 from pathlib import Path
 import re
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -23,6 +26,7 @@ SILENT_SECONDS = 20 * 60
 
 HERDR = os.environ.get("HERDR_BIN_PATH") or "herdr"
 CLAUDE_PROJECTS = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "projects"
+ANTIGRAVITY = Path.home() / ".gemini" / "antigravity-cli"
 CODEX_SESSIONS = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "sessions"
 
 
@@ -122,16 +126,78 @@ class CodexSubagent:
         self.running = self.turn_open and time.time() - self.log.path.stat().st_mtime < SILENT_SECONDS
 
 
+def protobuf_field(data, number):
+    """길이가 앞에 붙은 protobuf 칸에서 number 번째 칸의 마지막 값을 돌려준다."""
+    def varint(index):
+        value = shift = 0
+        while True:
+            byte = data[index]
+            value |= (byte & 127) << shift
+            index, shift = index + 1, shift + 7
+            if byte < 128:
+                return value, index
+
+    index, found = 0, b""
+    while index < len(data):
+        key, index = varint(index)
+        kind = key & 7
+        if kind == 0:
+            _, index = varint(index)
+            continue
+        if kind == 2:
+            size, index = varint(index)
+        elif kind in (1, 5):
+            size = 8 if kind == 1 else 4
+        else:
+            raise ValueError("알 수 없는 protobuf 형식")
+        if kind == 2 and key >> 3 == number:
+            found = data[index:index + size]
+        index += size
+    return found
+
+
+def open_read_only(path):
+    return closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, timeout=1))
+
+
+class AntigravitySubagent:
+    icon = "✦"
+
+    def __init__(self, conversation_id):
+        self.id = conversation_id
+        self.path = ANTIGRAVITY / "conversations" / (conversation_id + ".db")
+        self.started = created(self.path)
+        self.model = self.effort = ""
+
+    def refresh(self, row):
+        self.type = row["agent_name"] or "agent"
+        self.parent = row["parent_conversation_id"]
+        # 시각은 UTC 이고 소수점 자릿수가 일정하지 않아 초까지만 읽는다.
+        last_write = calendar.timegm(time.strptime(row["last_modified_time"][:19], "%Y-%m-%d %H:%M:%S"))
+        # status 는 백그라운드 명령을 기다리는 동안에도 IDLE 이라서 not_fully_idle 로 본다.
+        self.running = bool(row["not_fully_idle"]) and not row["killed"] and time.time() - last_write < SILENT_SECONDS
+        if self.running and not self.model:
+            with open_read_only(self.path) as database:
+                generation = database.execute("SELECT data FROM gen_metadata ORDER BY idx DESC LIMIT 1").fetchone()
+            if generation:
+                detail = protobuf_field(generation[0], 1)
+                self.model = protobuf_field(detail, 19).decode("utf-8", "replace")
+                effort = re.search(r"\((\w+)\)$", protobuf_field(detail, 21).decode("utf-8", "replace"))  # 예: Gemini 4 Hydrogen (High)
+                self.effort = effort[1].lower() if effort else ""
+
+
 class Subagents:
     """세션 기록에서 실행 중인 서브에이전트를 찾는다. 오래 조용한 파일은 열지 않는다."""
 
     def __init__(self):
         self.claude = {}
         self.codex = {}
+        self.antigravity = {}
         self.journals = {}
 
     def running(self, agent, session_id):
-        found = self.claude_agents(session_id) if agent == "claude" else self.codex_agents(session_id)
+        find = {"claude": self.claude_agents, "codex": self.codex_agents, "agy": self.antigravity_agents}[agent]
+        found = find(session_id)
         return [item for item in found if item.running]
 
     def claude_agents(self, session_id):
@@ -176,6 +242,45 @@ class Subagents:
                 except (OSError, ValueError, KeyError):
                     continue
                 yield item
+
+    def antigravity_rows(self, session_id):
+        """최상위 대화와 그 아래 대화들. herdr 는 서브에이전트의 번호를 알려 주기도 해서 부모를 따라 올라간다."""
+        try:
+            with open_read_only(ANTIGRAVITY / "conversation_summaries.db") as database:
+                database.row_factory = sqlite3.Row
+                rows = {row["conversation_id"]: row for row in database.execute(
+                    "SELECT conversation_id, title, not_fully_idle, agent_name, parent_conversation_id, killed, last_modified_time FROM conversation_summaries")}
+        except sqlite3.Error:
+            return None, []
+
+        def root(conversation_id):
+            seen = set()
+            while conversation_id in rows and conversation_id not in seen:
+                seen.add(conversation_id)
+                parent = rows[conversation_id]["parent_conversation_id"]
+                if not parent:
+                    break
+                conversation_id = parent
+            return conversation_id
+
+        top = root(session_id)
+        return rows.get(top), [row for key, row in rows.items() if key != top and root(key) == top]
+
+    def antigravity_agents(self, session_id):
+        for row in self.antigravity_rows(session_id)[1]:
+            conversation_id = row["conversation_id"]
+            try:
+                if conversation_id not in self.antigravity:
+                    self.antigravity[conversation_id] = AntigravitySubagent(conversation_id)
+                item = self.antigravity[conversation_id]
+                item.refresh(row)
+            except (OSError, ValueError, IndexError, sqlite3.Error):
+                continue
+            yield item
+
+    def antigravity_label(self, session_id):
+        top = self.antigravity_rows(session_id)[0]
+        return "✦ " + ((top["title"] if top else "") or "antigravity")
 
     @staticmethod
     def open_codex(path):
@@ -234,9 +339,13 @@ def watch():
         busy = False
         for pane in json.loads(listing.stdout)["result"]["agents"]:
             session_id = (pane.get("agent_session") or {}).get("value")
-            if pane.get("agent") not in ("claude", "codex") or not session_id:
+            if pane.get("agent") not in ("claude", "codex", "agy") or not session_id:
                 continue
             rows = tree_rows(subagents.running(pane["agent"], session_id))
+            if pane["agent"] == "agy":  # Claude·Codex 이름표는 각자의 훅과 플러그인이 보고한다
+                label = subagents.antigravity_label(session_id)
+                if (pane.get("tokens") or {}).get("label") != label[:80]:
+                    herdr("pane", "report-metadata", pane["pane_id"], "--source", "user:session-name", "--token", "label=" + label)
             busy = busy or bool(rows) or pane.get("agent_status") == "working"
             old_rows, old_time = reported.get(pane["pane_id"], ([], 0))
             if rows != old_rows or (rows and time.time() - old_time > REFRESH_SECONDS):

@@ -4,7 +4,8 @@ herdr agents 목록에 세션 이름과 실행 중인 서브에이전트를 표�
 
 - Claude Code: `✻ <세션명>` (주황)
 - Codex: `⬢ <스레드명>` (청록) 및 정확한 Herdr native 세션 복구 참조
-- 실행 중인 서브에이전트: 그 아래에 `├ <기호> <모델> <추론 정도> : <타입>` 트리 (Claude Code·Codex 공용)
+- Antigravity CLI(Gemini, `agy`): `✦ <대화 제목>` (파랑)
+- 실행 중인 서브에이전트: 그 아래에 `├ <기호> <모델> <추론 정도> : <타입>` 트리 (Claude Code·Codex·Antigravity 공용)
 
 ```
 ● Local · WORK · Util
@@ -56,7 +57,7 @@ Claude hook 이벤트: `SessionStart` · `UserPromptSubmit` · `Stop`. Codex는 
 
 - 별도 herdr 플러그인 `martyn.subagent-tree` 다. `pythonw.exe`(Python 3)가 필요하다.
 - 에이전트 상태가 바뀌면 감시 스크립트가 하나만 뜨고, 2초마다 실행 중인 서브에이전트를 `$sub1`~`$sub8` 로 보고한다. 일하는 에이전트와 서브에이전트가 없으면 10초쯤 뒤 스스로 끝난다.
-- 출처: Claude 는 `projects/*/<세션>/subagents/` 의 meta·jsonl, Codex 는 `sessions/` 기록의 부모 세션 번호와 `turn_context`.
+- 출처: Claude 는 `projects/*/<세션>/subagents/` 의 meta·jsonl, Codex 는 `sessions/` 기록의 부모 세션 번호와 `turn_context`, Antigravity 는 `~/.gemini/antigravity-cli` 의 대화 DB(읽기 전용으로 연다). Antigravity 이름표도 이 감시 스크립트가 보고한다.
 - 8줄을 넘으면 마지막 줄에 `외 N개` 로 적는다. Codex 의 자동 승인 검토(guardian)는 에이전트가 부른 것이 아니라서 뺀다.
 - 추론 정도는 서브에이전트가 첫 응답을 한 뒤에 나온다. Claude 를 강제 종료하면 줄이 최대 20분 남을 수 있다.
 - 시험: `subagent-tree` 폴더에서 `python -X utf8 -m unittest test_herdr_subagents`

@@ -1,6 +1,8 @@
 import json
 import os
+from contextlib import closing
 from pathlib import Path
+import sqlite3
 import tempfile
 import time
 import unittest
@@ -71,6 +73,31 @@ class SubagentTreeTest(unittest.TestCase):
         self.assertEqual(self.rows("codex"), ["└ ⬢ gpt-6.3-astra medium : explorer"])
         write(path, {"type": "event_msg", "payload": {"type": "task_complete"}})
         self.assertEqual(self.rows("codex"), [])
+
+    def test_antigravity_tree_from_child_session(self):
+        tree.ANTIGRAVITY = tree.CLAUDE_PROJECTS.parent / "agy"
+        (tree.ANTIGRAVITY / "conversations").mkdir(parents=True)
+
+        def field(number, data):
+            key = number << 3 | 2
+            return bytes(([key] if key < 128 else [key & 127 | 128, key >> 7]) + [len(data)]) + data
+
+        with closing(sqlite3.connect(tree.ANTIGRAVITY / "conversations" / "child.db")) as database, database:
+            database.execute("CREATE TABLE gen_metadata (idx INTEGER, data BLOB)")
+            database.execute("INSERT INTO gen_metadata VALUES (0, ?)", (field(1, field(19, b"gemini-4-hydrogen") + field(21, b"Gemini 4 Hydrogen (High)")),))
+        now = time.strftime("%Y-%m-%d %H:%M:%S.1234567+00:00", time.gmtime())
+        with closing(sqlite3.connect(tree.ANTIGRAVITY / "conversation_summaries.db")) as database, database:
+            database.execute("CREATE TABLE conversation_summaries (conversation_id, title, not_fully_idle, agent_name, parent_conversation_id, killed, last_modified_time)")
+            database.executemany("INSERT INTO conversation_summaries VALUES (?, ?, ?, ?, ?, 0, ?)", [
+                ("top", "제목", 1, "", "", now),
+                ("child", "", 1, "self", "top", now),
+                ("other", "", 1, "self", "elsewhere", now)])
+        for session_id in ("top", "child"):
+            self.assertEqual(tree.tree_rows(self.subagents.running("agy", session_id)), ["└ ✦ gemini-4-hydrogen high : self"])
+            self.assertEqual(self.subagents.antigravity_label(session_id), "✦ 제목")
+        with closing(sqlite3.connect(tree.ANTIGRAVITY / "conversation_summaries.db")) as database, database:
+            database.execute("UPDATE conversation_summaries SET not_fully_idle = 0 WHERE conversation_id = 'child'")
+        self.assertEqual(self.subagents.running("agy", "top"), [])
 
     def test_overflow_is_counted(self):
         for index in range(11):

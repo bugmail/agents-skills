@@ -13,7 +13,7 @@
 
 | 폴더 | 설명 |
 | --- | --- |
-| [herdr-session-label](herdr-session-label/README.md) | herdr 에이전트 탭에 세션 이름(✻ Claude, ⬢ Codex)과 실행 중인 서브에이전트의 모델·추론 정도·타입을 트리로 표시하고, Codex 세션 복구 참조를 맞춘다. Windows·macOS. 스킬이 아니라서 `install.sh`·`install.ps1` 로는 설치되지 않고, 폴더 안의 설치 스크립트를 쓴다 |
+| [herdr-session-label](herdr-session-label/README.md) | herdr 에이전트 탭에 세션 이름(✻ Claude, ⬢ Codex, ✦ Antigravity)과 실행 중인 서브에이전트의 모델·추론 정도·타입을 트리로 표시하고, Codex 세션 복구 참조를 맞춘다. Windows·macOS. 스킬이 아니라서 `install.sh`·`install.ps1` 로는 설치되지 않고, 폴더 안의 설치 스크립트를 쓴다 |
 
 ## 문서
 

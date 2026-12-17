@@ -66,7 +66,8 @@ $hookScript = Join-Path $claudeDir "hooks\herdr-session-label.ps1"
 $configPath = Join-Path $env:APPDATA "herdr\config.toml"
 $events     = "SessionStart", "UserPromptSubmit", "Stop"
 $hasCodex   = (Test-Path -LiteralPath $codexDir) -or (Get-Command codex -ErrorAction SilentlyContinue)
-$agents     = @("claude") + $(if ($hasCodex) { "codex" } else { @() })
+$hasAgy     = [bool](Get-Command agy -ErrorAction SilentlyContinue)  # Antigravity CLI (Gemini)
+$agents     = @("claude") + $(if ($hasCodex) { "codex" } else { @() }) + $(if ($hasAgy) { "agy" } else { @() })
 
 # 1. hook 스크립트 복사 (UTF-8 BOM: Windows PowerShell 5.1 이 한글을 바르게 읽도록)
 Write-Host "[1/4] hook 스크립트 복사 -> $hookScript"
@@ -88,7 +89,12 @@ if ($hasCodex) {
     if ($LASTEXITCODE -ne 0) { throw "Codex plugin installation failed: $LASTEXITCODE" }
 } else { Write-Host "[3/4] Codex: 설치되어 있지 않아 건너뜀" }
 
-# 서브에이전트 트리 플러그인 (Claude·Codex 공용)
+if ($hasAgy) {
+    Write-Host "      Antigravity CLI"
+    Ensure-Integration "antigravity-cli"
+}
+
+# 서브에이전트 트리 플러그인 (Claude·Codex·Antigravity 공용)
 if (Get-Command pythonw.exe -ErrorAction SilentlyContinue) {
     Invoke-Herdr plugin link (Join-Path $PSScriptRoot 'subagent-tree') | Out-Null
     if ($LASTEXITCODE -ne 0) { throw "Subagent tree plugin registration failed: $LASTEXITCODE" }
@@ -106,7 +112,7 @@ if ($null -eq $toml) { $toml = "" }
 $original = $toml
 foreach ($agent in $agents) {
     # $sub1~$sub8: 실행 중인 서브에이전트 트리(subagent-tree 플러그인). 값이 없는 줄은 herdr 가 접는다.
-    $color = if ($agent -eq 'codex') { '#5fc9b4' } else { '#e08a6b' }
+    $color = @{ claude = '#e08a6b'; codex = '#5fc9b4'; agy = '#7cacf8' }[$agent]
     $labelRows = (@('label') + (1..8 | ForEach-Object { "sub$_" }) | ForEach-Object { ', [{ token = "$' + $_ + '", fg = "' + $color + '" }]' }) -join ''
     $row = $agent + ' = [["state_icon", "machine", "workspace", "tab"]' + $labelRows + ']'
     if ($toml.Contains($row)) { Write-Host "      $agent : 이미 설정됨"; continue }
@@ -134,7 +140,7 @@ elseif ($reload -match 'server_not_running') { Write-Host "      herdr 가 꺼�
 else { Write-Host "      herdr 설정 다시 읽기 결과: $reload" -ForegroundColor Yellow }
 
 Write-Host ""
-Write-Host "완료. 새로 여는 세션부터 '✻ 세션명'(claude) / '⬢ 세션명'(codex) 으로 표시됩니다." -ForegroundColor Green
+Write-Host "완료. 새로 여는 세션부터 '✻ 세션명'(claude) / '⬢ 세션명'(codex) / '✦ 대화 제목'(Antigravity) 으로 표시됩니다." -ForegroundColor Green
 Write-Host "이미 열려 있는 세션은 다시 시작하거나 메시지를 하나 보내면 갱신됩니다."
 if ($hasCodex) {
     Write-Host "Codex: Herdr plugin에서 실제 pane과 세션명을 동기화합니다. 기존 Codex 훅을 캐시한 세션은 재개 후 적용됩니다." -ForegroundColor Yellow
