@@ -81,6 +81,23 @@ herdr plugin action invoke martyn.codex-session-label.sync
 
 플러그인은 새 사용자 세션에 에이전트를 시작하거나 창을 닫지 않는다. Herdr 0.9.5에서 `pane.updated`는 플러그인 이벤트로 지원되지 않으므로 이름 변경 후 상태/포커스 변화 또는 수동 `sync`를 사용한다. 제목이 중복되면 명시적으로 `codex resume <thread-id>`로 시작한 pane만 안전하게 연결한다. 현재 제목과 시작할 때의 `resume` ID가 충돌하면 둘 중 어느 쪽도 추정하지 않는다. 서버를 중지하지 않고 검증할 수 있다.
 
+## 사용량 띠 (usage-panel)
+
+herdr 가 떠 있는 Windows Terminal 창 맨 아래에 Claude·Codex·Antigravity(Gemini)의 남은 한도를 한 줄로 보여 준다. 5분마다 갱신한다.
+
+```
+Claude ███████████████████░ (97%)   Codex ███████████████████░ (97%)   Gemini (수치 미제공)
+```
+
+- herdr 플러그인으로는 사이드바에 칸을 넣을 수 없어, 터미널 창을 위아래로 나눠 띠를 연다. 창 전체 너비를 쓴다.
+- 세션(5시간) 한도와 주간 한도 중 적게 남은 쪽을 보여 준다.
+- 조회 명령: `claude -p /usage --safe-mode`, `codex app-server` 의 `account/rateLimits/read`, `agy usage --json`. 모델을 부르지 않고 인증 파일도 읽지 않는다.
+- Antigravity 는 관리자가 한도를 관리하는 계정이면 수치를 주지 않아 「수치 미제공」으로 나온다.
+- 열기: `herdr plugin action invoke martyn.usage-panel.open`. herdr 서버가 켜질 때는 자동으로 열린다. 서버를 둔 채 터미널 창만 닫았다 열었으면 이 명령으로 연다. 띠는 하나만 뜬다.
+- 마지막에 쓴 터미널 창의 현재 탭을 나누므로, herdr 창을 앞에 두고 연다.
+- 닫기: 띠를 누르고 `Ctrl+C`.
+- Windows 전용이다(Windows Terminal 필요).
+
 ## 적용 확인
 
 1. 새 Claude Code 세션을 연다.
@@ -93,5 +110,6 @@ herdr plugin action invoke martyn.codex-session-label.sync
 
 - `settings.json.bak` · `hooks.json.bak` · `config.toml.bak` 을 원래 이름으로 되돌린다.
 - `%USERPROFILE%\.claude\hooks\herdr-session-label.ps1` 을 지운다.
+- `herdr plugin unlink martyn.usage-panel` 후 사용량 띠를 누르고 `Ctrl+C` 로 닫는다.
 - `herdr plugin unlink martyn.subagent-tree` (Codex 를 설치했다면 `martyn.codex-session-label` 도)
 - `herdr server reload-config`

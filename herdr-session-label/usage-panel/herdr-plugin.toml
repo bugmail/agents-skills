@@ -1,0 +1,16 @@
+id = "martyn.usage-panel"
+name = "LLM Usage Panel"
+version = "0.1.0"
+min_herdr_version = "0.9.5"
+description = "Show remaining Claude, Codex and Antigravity quota in a strip at the bottom of the Windows Terminal window."
+platforms = ["windows"]
+
+# herdr 플러그인은 사이드바에 칸을 못 넣으므로 Windows Terminal 창을 나눠 맨 아래에 띠를 연다.
+[[startup]]
+command = ["pythonw.exe", "-X", "utf8", "herdr_usage.py", "open"]
+
+[[actions]]
+id = "open"
+title = "Open LLM usage strip"
+contexts = ["workspace"]
+command = ["pythonw.exe", "-X", "utf8", "herdr_usage.py", "open"]

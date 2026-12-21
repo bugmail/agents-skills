@@ -100,6 +100,10 @@ if (Get-Command pythonw.exe -ErrorAction SilentlyContinue) {
     if ($LASTEXITCODE -ne 0) { throw "Subagent tree plugin registration failed: $LASTEXITCODE" }
     Invoke-Herdr plugin action invoke martyn.subagent-tree.start | Out-Null
     Write-Host "      서브에이전트 트리 플러그인 연결"
+    Invoke-Herdr plugin link (Join-Path $PSScriptRoot 'usage-panel') | Out-Null
+    if ($LASTEXITCODE -ne 0) { throw "Usage panel plugin registration failed: $LASTEXITCODE" }
+    Invoke-Herdr plugin action invoke martyn.usage-panel.open | Out-Null
+    Write-Host "      사용량 띠 플러그인 연결"
 } else { Write-Host "      pythonw.exe 가 없어 서브에이전트 트리를 건너뜀 (Python 3 설치 후 다시 실행)" -ForegroundColor Yellow }
 
 # 4. herdr config.toml: 에이전트 행을 $label 토큰과 서브에이전트 트리로
